@@ -49,7 +49,7 @@ export class Feast extends Mission {
         const u = (i % per - (per - 1) / 2) / per;
         kid.put(u * (tall ? 860 : 1380), (tall ? 230 + row * 230 : 230) + (1 - 4 * u * u) * 74);
       });
-      this.bubu.put(tall ? 0 : 0, tall ? 640 : 370);
+      this.bubu.put(0, tall ? 640 : 370);
     } else {
       this.centre = tall ? { x: 0, y: 330, rx: 330, ry: 210 } : { x: 0, y: 220, rx: 560, ry: 130 };
       this.bubu.put(this.centre.x, this.centre.y + 40);
