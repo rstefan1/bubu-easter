@@ -77,6 +77,7 @@ button:focus-visible { outline: 4px solid #ffb703; outline-offset: 3px; }
 .card--basket { max-width: 720px; }
 .basket { display: flex; flex-wrap: wrap; justify-content: center; }
 .basket__egg { width: 19%; margin: 4px 0 6px; font-weight: 700; font-size: 16px; line-height: 1.15; display: flex; flex-direction: column; align-items: center; }
+button.basket__egg { cursor: pointer; }
 .basket__egg--off { color: #a08a7c; }
 .basket__gold { display: flex; }
 .card.card--list { max-width: 760px; display: flex; flex-direction: column; }
@@ -101,6 +102,9 @@ button:focus-visible { outline: 4px solid #ffb703; outline-offset: 3px; }
 .choice:active { transform: translateY(5px); }
 .choice.wrong { animation: shake .4s; opacity: .45; }
 .choices.wait .choice { pointer-events: none; opacity: .75; }
+
+.choices--words .choice { width: auto; min-width: 110px; height: 62px; padding: 6px 22px 2px; border-radius: 24px; font-weight: 800; font-size: 24px; color: var(--blue); }
+.choices--next .btn { pointer-events: auto; animation: rise .5s both; }
 
 /* ---------- A short line at the top ---------- */
 .note { position: absolute; top: calc(80px + env(safe-area-inset-top)); left: 0; right: 0; display: flex; justify-content: center; padding: 0 12px; pointer-events: none !important; }
@@ -158,6 +162,8 @@ button:focus-visible { outline: 4px solid #ffb703; outline-offset: 3px; }
   .note p { font-size: 18.5px; padding: 8px 16px 6px; }
   .pill { flex: 0 1 auto; white-space: normal; text-align: center; line-height: 1.05; font-size: 19px; padding: 3px 13px 1px; margin-right: 7px; }
   .choice { width: 21vw; height: 21vw; max-width: 98px; max-height: 98px; margin: 0 1.2vw; }
+  .choices--words { flex-wrap: wrap; }
+  .choices--words .choice { width: auto; height: 56px; max-width: none; min-width: 28vw; padding: 5px 12px 1px; margin: 5px 1vw; font-size: 21px; border-radius: 20px; }
   .choices--many .choice { width: 16.4vw; height: 16.4vw; margin: 0 .9vw; border-radius: 20px; }
   .pager p { font-size: 18.5px; }
 }
@@ -199,6 +205,8 @@ button:focus-visible { outline: 4px solid #ffb703; outline-offset: 3px; }
   /* the choices stand at the side, where there is room */
   .choices { left: auto; top: 58px; bottom: 0; flex-wrap: wrap; flex-direction: column; justify-content: center; padding: 0 14px 8px; }
   .choice { width: 70px; height: 70px; margin: 5px; border-radius: 20px; }
+  .choices--words .choice { width: 172px; height: 52px; padding: 3px 8px 0; font-size: 20px; border-radius: 18px; }
+  .choices--next { left: 0; top: auto; flex-direction: row; }
   .choices--many .choice { width: 56px; height: 56px; margin: 3px 5px 5px; border-width: 3px; border-radius: 16px; }
   .pager { left: auto; width: 50%; top: 58px; justify-content: center; }
   .pager__text { min-height: 128px; padding: 10px 16px 8px; }
@@ -231,6 +239,7 @@ button:focus-visible { outline: 4px solid #ffb703; outline-offset: 3px; }
   .note { top: 90px; }
   .note p { font-size: 25px; max-width: 760px; }
   .choice { width: 122px; height: 122px; margin: 0 13px; }
+  .choices--words .choice { width: auto; height: 76px; padding: 6px 30px 2px; font-size: 29px; }
   .choices { padding-bottom: 26px; }
   .pager__text { max-width: 760px; min-height: 142px; }
   .pager h2 { font-size: 30px; }

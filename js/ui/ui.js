@@ -6,7 +6,7 @@
 
 import { KID_BOX, paintKid } from '../art/kids.js';
 import { paintEgg, paintEggPlace, paintPlainEgg } from '../art/egg.js';
-import { NAMES, REGIONS } from '../game/story.js';
+import { NAMES } from '../game/story.js';
 import { el, iconButton, remove, setIcon, textButton, whole } from './dom.js';
 
 /** Paints a picture for the page. @param {number} w  CSS pixels */
@@ -69,6 +69,7 @@ export class Ui {
     this.titleView = null;
     this.note = null;
     this.pager = null;
+    this.next = null;
     /** The cards open now: the game stands still while there is one. */
     this.cards = [];
     /** A child is talking: the picture goes on moving, but nothing can be touched. */
@@ -121,6 +122,15 @@ export class Ui {
     return this.places;
   }
 
+  /** Where a note of two lines ends, in pixels: the missions keep this much free. */
+  noteRoom() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (h <= 520 && w > h) return 68;
+    if (w <= 640) return 146;
+    return w >= 760 && h >= 600 ? 182 : 162;
+  }
+
   soundButton() {
     const b = iconButton(this.audio.muted ? 'muted' : 'sound', 'Sunet', () => {
       this.audio.setMuted(!this.audio.muted);
@@ -163,13 +173,14 @@ export class Ui {
   // ---------- choices ----------
 
   /**
-   * Shows pictures the child can choose from.
-   * @param {Array<HTMLCanvasElement>} items
+   * Shows pictures or words the child can choose from.
+   * @param {Array<HTMLCanvasElement | string>} items
    * @param {(index: number, button: HTMLElement) => void} onChoose
    */
   showChoices(items, onChoose) {
     remove(this.choices);
-    this.choices = el('div', items.length > 4 ? 'choices choices--many' : 'choices', items.map((item, i) => {
+    const words = typeof items[0] === 'string';
+    this.choices = el('div', 'choices' + (words ? ' choices--words' : items.length > 4 ? ' choices--many' : ''), items.map((item, i) => {
       const b = el('button', 'choice', [item]);
       b.type = 'button';
       b.addEventListener('click', () => onChoose(i, b));
@@ -217,6 +228,21 @@ export class Ui {
     remove(this.note);
     this.note = null;
     this.places = null;
+  }
+
+  // ---------- one button at the foot of a feast ----------
+
+  /** @param {string} text @returns {Promise<void>}  when it is pressed */
+  showNext(text) {
+    return new Promise(resolve => {
+      const row = el('div', 'choices', [textButton(text, () => {
+        this.audio.effect('click');
+        remove(row);
+        resolve();
+      })]);
+      row.classList.add('choices--next');
+      this.next = this.add(row);
+    });
   }
 
   // ---------- the pages of the story egg ----------
@@ -350,8 +376,8 @@ export class Ui {
           el('p', '', chapter.skillText)])])], ['Bine ai venit!']);
   }
 
-  /** The end of a chapter. */
-  ending(chapter) {
+  /** The end of a chapter. @param {boolean} last  there is no other after it */
+  ending(chapter, last) {
     const small = window.innerHeight < 520;
     this.audio.effect('join');
     return this.ask('', [
@@ -359,7 +385,7 @@ export class Ui {
         eggPicture(chapter.id, [true, true, true], small ? 112 : 170),
         el('div', '', [
           el('h2', '', `Oul din ${chapter.region} e în coș!`),
-          el('p', '', chapter.next)])])], ['Coșul cu ouă', 'La început']);
+          el('p', '', chapter.next)])])], last ? ['Coșul cu ouă', 'La început'] : ['Pornim!', 'Coșul cu ouă', 'La început']);
   }
 
   /** @param {string} title @param {string} text @param {string[]} answers */
@@ -367,19 +393,36 @@ export class Ui {
     return this.ask('', [el('h2', '', title), el('p', '', text)], answers);
   }
 
-  /** The basket with an egg from every region. @param {Record<string, {bands: boolean[], gold: number}>} won  by the name of the region */
-  basket(won) {
-    const small = window.innerHeight < 520;
-    const h = small ? 62 : window.innerWidth < 640 ? 84 : 112;
-    return this.ask('card--basket', [
-      el('h2', '', 'Coșul cu ouă'),
-      el('div', 'basket', REGIONS.map(name => {
-        const egg = won[name];
-        return el('div', 'basket__egg' + (egg ? '' : ' basket__egg--off'), [
-          eggPicture('dobrogea', egg ? egg.bands : null, h),
-          name,
-          egg && egg.gold ? el('span', 'basket__gold', [...Array(egg.gold)].map(() => eggPicture('', 'gold', small ? 16 : 24))) : null]);
-      }))], ['Închide']);
+  /**
+   * The basket with an egg from every region. A finished one can be pressed:
+   * it tells its story again.
+   * @param {Array<{id: string, name: string, bands: boolean[], gold: number, story: boolean}>} eggs
+   * @returns {Promise<number>}  the egg that was pressed, -1 when the basket was closed
+   */
+  basket(eggs) {
+    return new Promise(resolve => {
+      const small = window.innerHeight < 520;
+      const h = small ? 62 : window.innerWidth < 640 ? 84 : 112;
+      const end = answer => () => {
+        this.audio.effect('click');
+        this.close(veil);
+        resolve(answer);
+      };
+      const items = eggs.map((egg, i) => {
+        const any = egg.bands.some(Boolean);
+        const item = el(egg.story ? 'button' : 'div', 'basket__egg' + (any ? '' : ' basket__egg--off'), [
+          eggPicture(egg.id, any ? egg.bands : null, h),
+          egg.name,
+          egg.gold ? el('span', 'basket__gold', [...Array(egg.gold)].map(() => eggPicture('', 'gold', small ? 16 : 24))) : null]);
+        if (egg.story) item.addEventListener('click', end(i));
+        return item;
+      });
+      const veil = this.card('card--basket', [
+        el('h2', '', 'Coșul cu ouă'),
+        el('p', '', eggs.some(e => e.story) ? 'Atinge un ou gata pictat ca să-i vezi povestea.' : 'Fiecare regiune ascunde un ou. Ajută copiii ca să-l pictezi!'),
+        el('div', 'basket', items),
+        el('div', 'steps', [textButton('Închide', end(-1))])]);
+    });
   }
 
   /**
@@ -436,6 +479,8 @@ export class Ui {
     this.hideNote();
     remove(this.pager);
     this.pager = null;
+    remove(this.next);
+    this.next = null;
     remove(this.titleView);
     this.titleView = null;
     remove(this.talking);
