@@ -8,7 +8,7 @@ import { TAU } from '../core/math.js';
 import { between, rngFor } from '../core/random.js';
 import { ball, fade, mix, vertical } from './colour.js';
 import { LIGHTS, paintHills, paintMeadow, paintSky, paintWillow } from './nature.js';
-import { draw } from './things.js';
+import { THINGS, draw } from './things.js';
 import { paintChurch, paintHouse } from './village.js';
 
 Object.assign(LIGHTS, {
@@ -403,7 +403,7 @@ export function paintLand(c, v, o) {
   for (let x = v.left - 5; x <= v.right + 20; x += 18) c.lineTo(x, horizon + 12 + Math.sin(x / 150) * 6 + Math.sin(x / 61) * 2);
   c.lineTo(v.right + 20, v.bottom + 5);
   c.fill();
-  if (o.flowers !== 0) paintMeadow(c, { x0: v.left, y0: horizon + 26, x1: v.right, y1: v.bottom }, Math.round(w * (v.bottom - horizon) / 5400 * (o.flowers || 1)), light, o.region);
+  if (o.flowers !== 0) paintMeadow(c, { x0: v.left, y0: horizon + 26, x1: v.right, y1: v.bottom }, Math.round(w * (v.bottom - horizon) / 5400 * (o.flowers || (light === LIGHTS.night ? 0.3 : 1))), light, o.region);
 }
 
 /** The stars of a night sky. */
@@ -423,13 +423,52 @@ export function plant(c, region, x, y, h, key) {
   else paintTree(c, LANDS[region].tree, x, y, h, key);
 }
 
-/** The room of a village house: a lime-washed wall with a beam, a floor. `floor`: where the wall ends. */
+/** A window with an orchard in bloom behind it, its middle at (x, y). */
+export function paintWindow(c, x, y, w, h, night = false) {
+  draw(c, `M${x - w / 2 - 15} ${y - h / 2 - 15}H${x + w / 2 + 15}V${y + h / 2 + 15}H${x - w / 2 - 15}Z`, '#8a5a34');
+  c.fillStyle = vertical(c, y - h / 2, y + h / 2, night ? ['#1c2350', '#3a4580', '#4a5a6e'] : ['#9bd2ef', '#e6f4ee', '#a9d47c']);
+  c.fillRect(x - w / 2, y - h / 2, w, h);
+  const rng = rngFor('garden' + Math.round(w));
+  for (let i = 0; i < 26; i++) {
+    c.fillStyle = night ? '#ffe9a8' : ['#ffffff', '#ffd3e0', '#ffc0d2'][i % 3];
+    c.beginPath();
+    c.arc(x - w / 2 + 12 + rng() * (w - 24), y - h * (night ? 0.45 : 0.12) + rng() * h * 0.5, night ? 2 : 5 + rng() * 8, 0, TAU);
+    c.fill();
+  }
+  draw(c, `M${x} ${y - h / 2}V${y + h / 2}M${x - w / 2} ${y - h * 0.1}H${x + w / 2}`, null, '#8a5a34', 10);
+  // curtains sewn by hand
+  for (const s of [-1, 1]) draw(c, `M${x} ${y - h / 2 - 8}Q${x + s * w * 0.2} ${y - h * 0.1} ${x + s * (w / 2 + 12)} ${y + h * 0.3}V${y - h / 2 - 8}Z`, 'rgba(255,255,255,.86)', '#c9303c', 3);
+}
+
+/** Small things in their places: [name, x, y, size]. @param {Array<[string, number, number, number]>} list */
+export function furnish(c, list) {
+  for (const [name, x, y, k] of list) {
+    c.save();
+    c.translate(x, y);
+    c.scale(k, k);
+    THINGS[name](c);
+    c.restore();
+  }
+}
+
+/**
+ * The room of a village house: a lime-washed wall with beams, a woven band
+ * along it, a floor. `floor`: where the wall ends.
+ * @param {{wall?: string, weave?: boolean}} [o]
+ */
 export function paintRoom(c, v, floor, o = {}) {
   const wall = o.wall || '#f3e6d0';
   c.fillStyle = vertical(c, v.top, floor, [mix(wall, '#6a4a5a', 0.12), wall, mix(wall, '#ffffff', 0.3)]);
   c.fillRect(v.left, v.top, v.right - v.left, floor - v.top + 4);
   c.fillStyle = vertical(c, floor, v.bottom, ['#b98658', '#8f6040']);
   c.fillRect(v.left, floor, v.right - v.left, v.bottom - floor + 5);
+  // the ends of the beams under the ceiling
+  c.fillStyle = '#7a5232';
+  c.fillRect(v.left, v.top, v.right - v.left, 34);
+  for (let x = Math.floor(v.left / 190) * 190 + 60; x < v.right; x += 190) {
+    c.fillStyle = vertical(c, v.top, v.top + 62, ['#6e4526', '#9a6a3c']);
+    c.fillRect(x - 21, v.top, 42, 62);
+  }
   c.strokeStyle = 'rgba(70,36,16,.35)';
   c.lineWidth = 3;
   for (let i = 1; i < 9; i++) {
@@ -438,6 +477,20 @@ export function paintRoom(c, v, floor, o = {}) {
     c.moveTo(v.left, y);
     c.lineTo(v.right, y);
     c.stroke();
+  }
+  if (o.weave !== false) {
+    // the long carpet that keeps the wall warm
+    c.fillStyle = vertical(c, floor - 112, floor - 12, ['#a8323c', '#8b2430']);
+    c.fillRect(v.left, floor - 112, v.right - v.left, 100);
+    for (const [y, h, colour] of [[-108, 5, '#f0c04a'], [-98, 4, '#23355c'], [-30, 4, '#23355c'], [-22, 5, '#f0c04a']]) {
+      c.fillStyle = colour;
+      c.fillRect(v.left, floor + y, v.right - v.left, h);
+    }
+    for (let x = Math.floor(v.left / 84) * 84, i = 0; x < v.right + 84; x += 84, i++) {
+      draw(c, `M${x - 32} ${floor - 61}L${x} ${floor - 90}L${x + 32} ${floor - 61}L${x} ${floor - 32}Z`, ['#23355c', '#5f8a4a', '#c9702c'][((i % 3) + 3) % 3], '#fff3dc', 4);
+      draw(c, `M${x - 11} ${floor - 61}L${x} ${floor - 71}L${x + 11} ${floor - 61}L${x} ${floor - 51}Z`, '#f0c04a');
+      draw(c, `M${x + 42} ${floor - 72}L${x + 49} ${floor - 61}L${x + 42} ${floor - 50}L${x + 35} ${floor - 61}Z`, '#fff3dc');
+    }
   }
   c.fillStyle = '#8a5a34';
   c.fillRect(v.left, floor - 12, v.right - v.left, 14);

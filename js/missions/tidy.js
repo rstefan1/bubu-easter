@@ -4,10 +4,9 @@
  * for the thing that is held.
  */
 
-import { rngFor } from '../core/random.js';
 import { Bubu, Kid } from '../art/actors.js';
 import { vertical } from '../art/colour.js';
-import { paintRoom, paintTable } from '../art/regions.js';
+import { paintRoom, paintTable, paintWindow } from '../art/regions.js';
 import { THINGS, draw } from '../art/things.js';
 import { Mission, shuffle } from './mission.js';
 
@@ -78,7 +77,7 @@ export class Tidy extends Mission {
 
   scenery(c, e) {
     const { floor, tall } = this;
-    paintRoom(c, e, floor);
+    paintRoom(c, e, floor, { weave: false });
     const put = (x, y, k, paint) => {
       c.save();
       c.translate(x, y);
@@ -88,12 +87,7 @@ export class Tidy extends Mission {
     };
     // the window with the garden outside
     const [wx, wy, ww, wh] = tall ? [-100, -380, 190, 210] : [-190, -160, 220, 200];
-    draw(c, `M${wx - ww / 2 - 15} ${wy - wh / 2 - 15}H${wx + ww / 2 + 15}V${wy + wh / 2 + 15}H${wx - ww / 2 - 15}Z`, '#8a5a34');
-    c.fillStyle = vertical(c, wy - wh / 2, wy + wh / 2, ['#9bd2ef', '#e6f4ee', '#a9d47c']);
-    c.fillRect(wx - ww / 2, wy - wh / 2, ww, wh);
-    const rng = rngFor('garden');
-    for (let i = 0; i < 26; i++) put(wx - ww / 2 + 14 + rng() * (ww - 28), wy - wh * 0.1 + rng() * wh * 0.5, 0.16 + rng() * 0.12, THINGS.blossom);
-    draw(c, `M${wx} ${wy - wh / 2}V${wy + wh / 2}M${wx - ww / 2} ${wy - wh * 0.1}H${wx + ww / 2}`, null, '#8a5a34', 10);
+    paintWindow(c, wx, wy, ww, wh);
     // the shelf
     const shelf = PLACES.bowl.at;
     const sx = tall ? shelf[2] : shelf[0];
