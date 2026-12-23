@@ -163,7 +163,7 @@ export class Pour extends Mission {
     const l = this.lamps[this.at];
     this.at = -1;
     if (!l || this.hard || l.lit || l.down) return;
-    if (Math.abs(l.level - l.mark) <= NEAR) {
+    if (l.level >= l.mark - NEAR && l.level <= l.mark + NEAR * 1.4) {
       l.lit = true;
       l.level = l.mark;
       const n = this.lamps.filter(o => o.lit).length;
