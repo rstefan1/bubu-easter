@@ -3,6 +3,8 @@
  * Only content here, no logic; the texts are what the children read.
  */
 
+import { LATER_CHAPTERS } from './chapters.js';
+
 /**
  * @typedef {object} Reply  what Bubu can answer, and what the child says to that
  * @property {string} say
@@ -29,7 +31,7 @@
  * @property {string} join       what the friend says when joining
  * @property {string} skillText
  * @property {Mission[]} missions
- * @property {{title: string, task: string[], thanks: string}} riddle
+ * @property {{title: string, task: string[], thanks: string, by: string, steps?: Array<{who: string, ask: string, done: string}>}} riddle
  * @property {{title: string, intro: string, pages: Array<{title: string, text: string}>}} egg
  * @property {string} next
  */
@@ -37,6 +39,10 @@
 export const NAMES = {
   luca: 'Luca', margareta: 'Margareta', toma: 'Toma', viorica: 'Viorica', narcis: 'Narcis',
   dora: 'Dora', sofia: 'Sofia', ilie: 'Ilie', nina: 'Nina', mitrut: 'Mitruț',
+  ilinca: 'Ilinca', radu: 'Radu', stanca: 'Stanca', ghita: 'Ghiță', lenuta: 'Lenuța', dinu: 'Dinu',
+  sava: 'Sava', iva: 'Iva', petru: 'Petru', florica: 'Florica', traian: 'Traian', lia: 'Lia',
+  ionut: 'Ionuț', ileana: 'Ileana', vasile: 'Vasile', ana: 'Ana', casian: 'Casian', domnica: 'Domnica',
+  mariuca: 'Măriuca', costache: 'Costache', catinca: 'Catinca', matei: 'Matei', crina: 'Crina', horia: 'Horia',
 };
 
 export const HELLO = {
@@ -93,7 +99,7 @@ export const CHAPTERS = [
     riddle: {
       title: 'Peste apă',
       task: ['Copiii vor să ajungă cu salcia la biserică, dar biserica e pe malul celălalt.', 'Luca vâslește, dar în barcă mai încap doar doi copii.'],
-      thanks: 'Am ajuns cu toții! Fără tine, Luca, rămâneam pe mal.',
+      thanks: 'Am ajuns cu toții! Fără tine, Luca, rămâneam pe mal.', by: 'margareta',
     },
     egg: {
       title: 'Oul-poveste',
@@ -107,7 +113,25 @@ export const CHAPTERS = [
     },
     next: 'Mâine e Lunea Mare. Pornim spre Muntenia, unde o așteaptă pe Bubu o fetiță cu mulți miei!',
   },
+  ...LATER_CHAPTERS,
 ];
 
-/** The chapters to come, for the list and the basket. */
-export const REGIONS = ['Dobrogea', 'Muntenia', 'Oltenia', 'Banat', 'Crișana', 'Maramureș', 'Bucovina', 'Moldova', 'Transilvania'];
+/**
+ * What the friends of the group say: `hi` when they are touched in a later
+ * village, `cannot` when they are asked for something that is not their skill.
+ * @type {Record<string, {hi: string[], cannot: string}>}
+ */
+export const FRIENDS = {
+  luca: { hi: ['Oriunde e o apă, chemați-mă!', 'Mi-e dor de baltă, dar cu voi e mai vesel.'], cannot: 'Eu vâslesc. Aici nu pot ajuta.' },
+  ilinca: { hi: ['Am salutat toate gâștele din sat!', 'Un miel mi-a mâncat fundița!'], cannot: 'Eu vorbesc cu animalele. Aici e nevoie de altcineva.' },
+  ghita: { hi: ['Am mereu un bulgăre de lut în buzunar!', 'Uite, am făcut o fluierică de lut!'], cannot: 'Eu lucrez cu lutul. Aici nu ajută.' },
+  sava: { hi: ['Cine vrea să fie dus în cârcă?', 'Azi am mâncat trei felii de pâine!'], cannot: 'Eu împing lucruri grele. Aici trebuie altceva.' },
+  florica: { hi: ['Toc-toc-toc! Ghici ce cânt!', 'Știi că ritmul e peste tot? Ascultă pașii!'], cannot: 'Eu bat toaca. Acum nu e de folos.' },
+  ionut: { hi: ['De sus se vede tot satul.', 'E frumos aici.'], cannot: 'Eu mă cațăr. Aici nu e nimic de urcat.' },
+  ana: { hi: ['Nu-mi mai e frică deloc! Ei, puțin…', 'Am o lumânare de rezervă la mine.'], cannot: 'Eu aduc lumina. Aici se vede destul de bine.' },
+  mariuca: { hi: ['Ghici unde m-am ascuns ieri!', 'Mică, dar isteață!'], cannot: 'Eu mă strecor prin locuri înguste. Aici nu am pe unde.' },
+  matei: { hi: ['Bubu dragă, ești o floare, hai cu noi la sărbătoare!'], cannot: 'Eu știu rime. Aici nu ajută vorbele.' },
+};
+
+/** The regions, in the order of the chapters. */
+export const REGIONS = CHAPTERS.map(c => c.region);
