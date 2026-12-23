@@ -51,6 +51,7 @@ button:focus-visible { outline: 4px solid #ffb703; outline-offset: 3px; }
 /* ---------- The bar at the top ---------- */
 .hud { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; padding: 12px 14px; padding-top: calc(12px + env(safe-area-inset-top)); pointer-events: none !important; }
 .hud > * { pointer-events: auto; }
+.hud .round { flex: none; }
 .hud .round + .round { margin-left: 10px; }
 .hud__space { flex: 1; min-width: 0; pointer-events: none; text-align: center; }
 .hud__title { display: inline-block; margin: 0; padding: 5px 20px 3px; border-radius: 20px; background: rgba(255, 250, 240, .92); font-weight: 800; font-size: 20px; color: var(--red-dark); }
@@ -111,7 +112,7 @@ button:focus-visible { outline: 4px solid #ffb703; outline-offset: 3px; }
 .pager h2 { margin: 0 0 4px; font-size: 25px; line-height: 1.1; color: var(--red); }
 .pager p { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.24; text-wrap: balance; }
 .pager__row { display: flex; align-items: center; justify-content: center; margin-top: 10px; }
-.pager__row > * { pointer-events: auto; }
+.pager__row > * { pointer-events: auto; white-space: nowrap; }
 .pager__row .round { width: 60px; height: 60px; margin: 0 14px; }
 
 /* ---------- The title ---------- */
@@ -155,7 +156,9 @@ button:focus-visible { outline: 4px solid #ffb703; outline-offset: 3px; }
   .talk__bubu { display: none; }
   .note { top: calc(72px + env(safe-area-inset-top)); }
   .note p { font-size: 18.5px; padding: 8px 16px 6px; }
+  .pill { flex: 0 1 auto; white-space: normal; text-align: center; line-height: 1.05; font-size: 19px; padding: 3px 13px 1px; margin-right: 7px; }
   .choice { width: 21vw; height: 21vw; max-width: 98px; max-height: 98px; margin: 0 1.2vw; }
+  .choices--many .choice { width: 16.4vw; height: 16.4vw; margin: 0 .9vw; border-radius: 20px; }
   .pager p { font-size: 18.5px; }
 }
 
@@ -191,11 +194,12 @@ button:focus-visible { outline: 4px solid #ffb703; outline-offset: 3px; }
   .talk__answers .btn { font-size: 17.5px; min-height: 44px; padding: 6px 20px 4px; margin: 3px 5px 7px; }
   .talk__bubu { width: 48px; height: 48px; }
   /* between the round buttons, so it takes no height of its own */
-  .note { top: 9px; padding: 0 230px 0 72px; }
+  .note { top: 9px; padding: 0 266px 0 72px; }
   .note p { font-size: 16px; padding: 5px 14px 3px; border-width: 2px; }
   /* the choices stand at the side, where there is room */
   .choices { left: auto; top: 58px; bottom: 0; flex-wrap: wrap; flex-direction: column; justify-content: center; padding: 0 14px 8px; }
   .choice { width: 70px; height: 70px; margin: 5px; border-radius: 20px; }
+  .choices--many .choice { width: 56px; height: 56px; margin: 3px 5px 5px; border-width: 3px; border-radius: 16px; }
   .pager { left: auto; width: 50%; top: 58px; justify-content: center; }
   .pager__text { min-height: 128px; padding: 10px 16px 8px; }
   .pager h2 { font-size: 21px; }

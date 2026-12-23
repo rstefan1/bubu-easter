@@ -7,7 +7,7 @@
 import { KID_BOX, paintKid } from '../art/kids.js';
 import { paintEgg, paintEggPlace, paintPlainEgg } from '../art/egg.js';
 import { NAMES, REGIONS } from '../game/story.js';
-import { el, iconButton, remove, setIcon, textButton } from './dom.js';
+import { el, iconButton, remove, setIcon, textButton, whole } from './dom.js';
 
 /** Paints a picture for the page. @param {number} w  CSS pixels */
 function picture(w, h, paint) {
@@ -96,14 +96,27 @@ export class Ui {
     return element;
   }
 
-  /** The free part of the screen between the bar and what lies at the bottom, in stage units. */
+  /**
+   * The free part of the screen, in stage units: under the bar and the note,
+   * over the choices (beside them, when they stand at the side).
+   * @returns {{left: number, right: number, top: number, bottom: number}}
+   */
   free() {
     if (!this.places) {
       const { stage } = this;
-      const hud = this.hud ? this.hud.getBoundingClientRect().bottom : 0;
-      const below = this.choices || this.pager;
-      const low = below ? below.getBoundingClientRect().top : window.innerHeight;
-      this.places = { top: stage.toStage(0, hud).y, bottom: stage.toStage(0, low).y };
+      let top = this.hud ? this.hud.getBoundingClientRect().bottom : 0;
+      if (this.note) top = Math.max(top, this.note.getBoundingClientRect().bottom);
+      let right = window.innerWidth;
+      let bottom = window.innerHeight;
+      const panel = this.choices || this.pager;
+      if (panel) {
+        const box = panel.getBoundingClientRect();
+        if (box.left > 10) right = box.left;
+        else bottom = box.top;
+      }
+      const a = stage.toStage(0, top);
+      const b = stage.toStage(right, bottom);
+      this.places = { left: Math.max(stage.viewLeft, a.x), right: Math.min(stage.viewRight, b.x), top: a.y, bottom: b.y };
     }
     return this.places;
   }
@@ -156,7 +169,7 @@ export class Ui {
    */
   showChoices(items, onChoose) {
     remove(this.choices);
-    this.choices = el('div', 'choices', items.map((item, i) => {
+    this.choices = el('div', items.length > 4 ? 'choices choices--many' : 'choices', items.map((item, i) => {
       const b = el('button', 'choice', [item]);
       b.type = 'button';
       b.addEventListener('click', () => onChoose(i, b));
@@ -190,9 +203,10 @@ export class Ui {
   /** @param {string} text */
   showNote(text) {
     if (!this.note) this.note = this.add(el('div', 'note', [el('p')]));
+    this.places = null;
     const p = this.note.querySelector('p');
-    if (p.textContent === text) return;
-    p.textContent = text;
+    if (p.textContent === whole(text)) return;
+    p.textContent = whole(text);
     // comes in again with every new text
     p.style.animation = 'none';
     void p.offsetWidth;
@@ -202,6 +216,7 @@ export class Ui {
   hideNote() {
     remove(this.note);
     this.note = null;
+    this.places = null;
   }
 
   // ---------- the pages of the story egg ----------
@@ -223,7 +238,7 @@ export class Ui {
   /** @param {string} title @param {string} text @param {boolean} last  every page has been seen */
   setPage(title, text, last) {
     this.pagerParts.title.textContent = title;
-    this.pagerParts.text.textContent = text;
+    this.pagerParts.text.textContent = whole(text);
     if (last) this.pagerParts.next.style.visibility = '';
   }
 

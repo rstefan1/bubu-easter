@@ -1,5 +1,8 @@
 /** @file Small helpers for the page around the canvas. */
 
+/** Words written with a hyphen (și-au) stay on one line: a word joiner after it. @param {string} text */
+export const whole = text => text.replace(/(\S)-(?=\S)/g, '$1-\u2060');
+
 /**
  * Makes an element.
  * @param {string} tag
@@ -9,8 +12,8 @@
 export function el(tag, className = '', content = '') {
   const e = document.createElement(tag);
   if (className) e.className = className;
-  if (typeof content === 'string') e.textContent = content;
-  else for (const child of content) if (child !== null) e.appendChild(typeof child === 'string' ? document.createTextNode(child) : child);
+  if (typeof content === 'string') e.textContent = whole(content);
+  else for (const child of content) if (child !== null) e.appendChild(typeof child === 'string' ? document.createTextNode(whole(child)) : child);
   return e;
 }
 
