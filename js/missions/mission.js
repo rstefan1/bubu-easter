@@ -28,6 +28,8 @@ export class Mission extends Scene {
     this.pressed = false;
     /** There will be a note at the top: room is kept for it. */
     this.notes = false;
+    /** A quiet day: nobody jumps or laughs out loud. */
+    this.quiet = false;
     this.frame = { x: 0, y: 0, k: 1 };
   }
 
@@ -193,9 +195,9 @@ export class Mission extends Scene {
     this.done = true;
     this.pressed = false;
     this.sound('found');
-    this.kids.forEach((kid, i) => this.later(0.15 + i * 0.12, () => kid.cheer(seconds + 1)));
+    this.kids.forEach((kid, i) => this.later(0.15 + i * 0.12, () => this.quiet ? kid.feel('glad', seconds + 1) : kid.cheer(seconds + 1)));
     if (this.bubu) this.bubu.cheer(seconds + 1);
-    this.later(0.45, () => this.sound('giggle', 3));
+    if (!this.quiet) this.later(0.45, () => this.sound('giggle', 3));
     this.later(seconds, () => this.finish());
   }
 }
