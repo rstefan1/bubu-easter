@@ -4,8 +4,9 @@
  *
  * Addresses for testing (nothing is saved then):
  *   ?test          a list of everything there is, to start from anywhere
- *   ?from=<place>  starts at a place: a mission (willow, wreaths, hide, with "+" at the end the
- *                  harder version), sat, enigma, ou, sfarsit
+ *   ?from=<place>  starts at a place: a mission by its name (willow, lambs, … with "+" at the end
+ *                  the harder version), or sat, enigma, ou, sfarsit with the number of the chapter
+ *                  after it (sat3, ou7); noapte and final are the two feasts
  *   ?perf          shows frames a second and the time spent on one
  *   ?debug         exposes window.easter
  */
@@ -16,20 +17,20 @@ import { Stage } from './core/stage.js';
 import { loadBubu } from './art/actors.js';
 import { Particles } from './art/particles.js';
 import { AudioEngine } from './audio/audio.js';
-import { DELTA_DANCE, REED_SONG, TITLE_SONG } from './audio/songs.js';
+import { TITLE_SONG, TROPARION } from './audio/songs.js';
+import { MUSIC } from './audio/music.js';
 import { freeze, read, write } from './game/save.js';
-import { CHAPTERS, HELLO, REGIONS } from './game/story.js';
-import { HideAndSeek } from './missions/hide.js';
-import { WillowBoat } from './missions/willow.js';
-import { Wreaths } from './missions/wreaths.js';
+import { CHAPTERS, HELLO } from './game/story.js';
+import { MISSIONS } from './missions/index.js';
 import { Crossing } from './scenes/crossing.js';
+import { DeltaVillage } from './scenes/delta-village.js';
+import { Feast } from './scenes/feast.js';
+import { Riddle } from './scenes/riddle.js';
 import { StoryEgg } from './scenes/story-egg.js';
 import { TitleScene } from './scenes/title.js';
 import { Village } from './scenes/village.js';
 import { el } from './ui/dom.js';
 import { Ui, eggPicture } from './ui/ui.js';
-
-const MISSIONS = { willow: WillowBoat, wreaths: Wreaths, hide: HideAndSeek };
 
 const query = new URLSearchParams(location.search);
 /** A test address: everything is open and nothing is saved. */
@@ -74,6 +75,9 @@ function recordOf(chapter) {
   if (!progress.chapters[chapter.id]) progress.chapters[chapter.id] = { done: {}, gold: {}, riddle: false, story: false, seen: false };
   return progress.chapters[chapter.id];
 }
+
+/** The friends who joined before a chapter. */
+const groupBefore = chapter => CHAPTERS.slice(0, CHAPTERS.indexOf(chapter)).map(c => c.friend);
 
 const bandsOf = chapter => chapter.missions.map(m => !!recordOf(chapter).done[m.id]);
 
@@ -123,22 +127,23 @@ async function change(build) {
 
 // ---------- the way through the game ----------
 
-function showBasket() {
-  const won = {};
-  for (const chapter of CHAPTERS) {
-    const bands = bandsOf(chapter);
-    if (bands.some(Boolean)) won[chapter.region] = { bands, gold: Object.keys(recordOf(chapter).gold).length };
-  }
-  return ui.basket(won);
+/** The eggs won so far; one that is finished tells its story again. */
+async function showBasket() {
+  const i = await ui.basket(CHAPTERS.map(chapter => {
+    const record = recordOf(chapter);
+    return { id: chapter.id, name: chapter.region, bands: bandsOf(chapter), gold: Object.keys(record.gold).length, story: record.story };
+  }));
+  if (i < 0) return false;
+  if (await story(CHAPTERS[i])) title();
+  return true;
 }
 
 /** The list of chapters. They open one after another and none can be skipped. */
 async function showChapters() {
-  const items = REGIONS.map((region, i) => {
-    const open = i < CHAPTERS.length && (i === 0 || recordOf(CHAPTERS[i - 1]).story);
-    return { text: `${i + 1}. ${region}`, open };
-  });
-  const i = await ui.list('Capitolele', items);
+  const i = await ui.list('Capitolele', CHAPTERS.map((chapter, n) => ({
+    text: `${n + 1}. ${chapter.region}`,
+    open: n === 0 || recordOf(CHAPTERS[n - 1]).story,
+  })));
   if (i >= 0) village(CHAPTERS[i]);
 }
 
@@ -173,10 +178,10 @@ async function village(chapter) {
   const record = recordOf(chapter);
   await change(() => {
     ui.showHud({ onHome: title, homeLabel: 'La început', title: chapter.region, egg: eggPicture(chapter.id, bandsOf(chapter), 44) });
-    return new Village(game, chapter, bandsOf(chapter));
+    return new (chapter.id === 'dobrogea' ? DeltaVillage : Village)(game, chapter, bandsOf(chapter), groupBefore(chapter));
   });
   if (mine !== turn) return;
-  audio.play(DELTA_DANCE, 0.42);
+  audio.play(MUSIC[chapter.id].village, 0.42);
   if (!record.seen) {
     await ui.chapterCard(CHAPTERS.indexOf(chapter) + 1, chapter);
     record.seen = true;
@@ -221,7 +226,9 @@ async function play(chapter, mission, hard) {
     return new MISSIONS[mission.id](game, hard);
   });
   if (mine !== turn) return;
-  audio.play(mission.id === 'hide' ? DELTA_DANCE : REED_SONG, mission.id === 'hide' ? 0.24 : 0.34);
+  const { village: dance, play: quiet, dances } = MUSIC[chapter.id];
+  if (dances.includes(mission.id)) audio.play(dance, 0.24);
+  else audio.play(quiet, 0.32);
   await briefing();
   if (mine !== turn) return;
   scene.start();
@@ -254,7 +261,29 @@ async function finale(chapter, mine) {
   if (!await story(chapter)) return;
   record.story = true;
   save();
+  if (chapter.id === 'bucovina' && !await feast('night', chapter)) return;
+  if (isLast(chapter) && !await feast('dance', chapter)) return;
   ending(chapter);
+}
+
+const isLast = chapter => chapter === CHAPTERS[CHAPTERS.length - 1];
+
+/**
+ * The night of the Resurrection, or the dance at the end of the game.
+ * @param {'night' | 'dance'} kind
+ * @returns {Promise<boolean>}  false: the child left it
+ */
+async function feast(kind, chapter) {
+  const mine = ++turn;
+  await change(() => {
+    ui.showHud({ onHome: title, homeLabel: 'La început' });
+    return new Feast(game, kind, groupBefore(chapter).concat(chapter.friend));
+  });
+  if (mine !== turn) return false;
+  audio.play(kind === 'night' ? TROPARION : MUSIC.transilvania.village, 0.5);
+  scene.start();
+  await scene.finished;
+  return mine === turn;
 }
 
 /** @returns {Promise<boolean>}  false: the child left it */
@@ -263,16 +292,16 @@ async function riddle(chapter) {
   const briefing = () => ui.say({ title: chapter.riddle.title, text: chapter.riddle.task, button: 'Am înțeles!' });
   await change(() => {
     ui.showHud({ onHome: title, homeLabel: 'La început', onHelp: briefing });
-    return new Crossing(game);
+    return chapter.riddle.steps ? new Riddle(game, chapter, groupBefore(chapter).concat(chapter.friend)) : new Crossing(game);
   });
   if (mine !== turn) return false;
-  audio.play(REED_SONG, 0.36);
+  audio.play(MUSIC[chapter.id].play, 0.36);
   await briefing();
   if (mine !== turn) return false;
   scene.start();
   await scene.finished;
   if (mine !== turn) return false;
-  await ui.talk({ who: 'margareta', pose: 'glad', text: chapter.riddle.thanks, answers: ['Bravo, Luca!'] });
+  await ui.talk({ who: chapter.riddle.by, pose: 'glad', text: chapter.riddle.thanks, answers: ['Bravo, ceată!'] });
   return mine === turn;
 }
 
@@ -284,7 +313,7 @@ async function story(chapter) {
     return new StoryEgg(game, chapter);
   });
   if (mine !== turn) return false;
-  audio.play(REED_SONG, 0.26);
+  audio.play(MUSIC[chapter.id].play, 0.26);
   await ui.say({ title: chapter.egg.title, text: [chapter.egg.intro], button: 'Vreau să văd!', face: 'wow' });
   if (mine !== turn) return false;
   scene.start();
@@ -294,25 +323,34 @@ async function story(chapter) {
 
 async function ending(chapter) {
   const mine = turn;
-  const answer = await ui.ending(chapter);
+  const last = isLast(chapter);
+  const answer = await ui.ending(chapter, last);
   if (mine !== turn) return;
-  if (answer === 0) await showBasket();
+  if (answer === 0 && !last) {
+    village(CHAPTERS[CHAPTERS.indexOf(chapter) + 1]);
+    return;
+  }
+  if (answer === (last ? 0 : 1) && await showBasket()) return;
   if (mine === turn) title();
 }
 
-/** For testing: everything there is, one press away. */
+/** For testing: everything there is, one press away. First a chapter, then a place in it. */
 async function testList() {
-  const chapter = CHAPTERS[0];
+  const n = await ui.list('Alege capitolul', CHAPTERS.map((c, i) => ({ text: `${i + 1}. ${c.region}`, open: true })));
+  if (n < 0) return;
+  const chapter = CHAPTERS[n];
+  const at = place => () => jump(place + (n + 1));
   const items = [
-    ...chapter.missions.map(m => ({ text: m.title, group: 'Misiuni', run: () => play(chapter, m, false) })),
-    ...chapter.missions.map(m => ({ text: m.title, group: 'Mai greu', run: () => play(chapter, m, true) })),
-    { text: 'Satul', group: 'Restul capitolului', run: () => village(chapter) },
+    ...chapter.missions.map(m => ({ text: m.title, group: 'Misiuni', run: () => jump(m.id) })),
+    ...chapter.missions.map(m => ({ text: m.title, group: 'Mai greu', run: () => jump(m.id + '+') })),
+    { text: 'Satul', group: 'Restul capitolului', run: at('sat') },
     { text: 'Prietenul și enigma', group: 'Restul capitolului', run: () => { fill(chapter); village(chapter); } },
-    { text: 'Oul-poveste', group: 'Restul capitolului', run: () => { fill(chapter); recordOf(chapter).riddle = true; finale(chapter, turn); } },
-    { text: 'Sfârșitul', group: 'Restul capitolului', run: () => { fill(chapter); ending(chapter); } },
+    { text: 'Oul-poveste', group: 'Restul capitolului', run: at('ou') },
+    { text: 'Sfârșitul', group: 'Restul capitolului', run: at('sfarsit') },
   ];
-  const i = await ui.list('Alege ce vrei să încerci', items.map(o => ({ text: o.text, group: o.group, open: true })));
+  const i = await ui.list(`${n + 1}. ${chapter.region}`, items.map(o => ({ text: o.text, group: o.group, open: true })));
   if (i >= 0) items[i].run();
+  else testList();
 }
 
 /** For testing: the three missions count as done. */
@@ -322,18 +360,22 @@ function fill(chapter) {
 
 /** @param {string} place  what stands after ?from= */
 function jump(place) {
-  const chapter = CHAPTERS[0];
   const hard = / |\+$/.test(place);
-  const mission = chapter.missions.find(m => m.id === place.replace(/[ +]$/, ''));
+  const id = place.replace(/[ +]$/, '');
+  const [, word, number] = /^([a-z]+)(\d*)$/.exec(id) || [];
+  const chapter = CHAPTERS.find(c => c.missions.some(m => m.id === id)) || CHAPTERS[(Number(number) || 1) - 1] || CHAPTERS[0];
+  const mission = chapter.missions.find(m => m.id === id);
   recordOf(chapter).seen = true;
   if (mission) return play(chapter, mission, hard);
-  if (place !== 'sat') fill(chapter);
-  if (place === 'ou') {
+  if (word === 'noapte') return feast('night', CHAPTERS[6]).then(() => title());
+  if (word === 'final') return feast('dance', CHAPTERS[8]).then(() => title());
+  if (word !== 'sat') fill(chapter);
+  if (word === 'ou') {
     recordOf(chapter).riddle = true;
     return finale(chapter, turn);
   }
-  if (place === 'enigma') return riddle(chapter).then(() => title());
-  if (place === 'sfarsit') return title().then(() => ending(chapter));
+  if (word === 'enigma') return riddle(chapter).then(() => title());
+  if (word === 'sfarsit') return title().then(() => ending(chapter));
   return village(chapter);
 }
 
