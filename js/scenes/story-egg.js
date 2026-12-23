@@ -23,6 +23,7 @@ export class StoryEgg extends Scene {
   constructor(game, chapter) {
     super(game);
     this.pages = chapter.egg.pages;
+    this.region = chapter.id;
     this.kid = new Kid(chapter.friend, 0.6, ['wow']);
     this.bubu = new Bubu(150);
     this.angle = 0;
@@ -77,7 +78,7 @@ export class StoryEgg extends Scene {
         c.beginPath();
         c.rect(0, 0, PAGE_W, PAGE_H);
         c.clip();
-        paintPage(c, i);
+        paintPage(c, this.region, i);
         c.restore();
       });
     }
