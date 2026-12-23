@@ -212,3 +212,34 @@ export function drawFire(c, x, y, k, t) {
   layer(28, 74, '#ffb03a', 1.7);
   layer(15, 44, '#fff0a0', 3.1);
 }
+
+/** A well with a small roof, a roller and a bucket, 200 wide, 260 tall. */
+export function paintWell(c) {
+  shadow(c, 112);
+  for (const s of [-1, 1]) draw(c, `M${s * 76 - 9} -70V-190H${s * 76 + 9}V-70Z`, vertical(c, -190, -70, WOOD));
+  draw(c, 'M-84 -150H84', null, '#8f6340', 15);
+  draw(c, 'M-14 -150H14M-12 -154H12', null, '#e2c48c', 15);
+  draw(c, 'M0 -146V-112', null, '#e2c48c', 5);
+  draw(c, 'M-20 -116H20L15 -82H-15Z', vertical(c, -116, -82, ['#c99b68', '#8a5a34']), '#5f3a20', 3);
+  draw(c, 'M84 -150H104V-128', null, '#6a6f7c', 7);
+  // the round wall of stones
+  draw(c, 'M-94 -78V-8Q0 26 94 -8V-78Z', vertical(c, -80, 10, ['#cfcbc6', '#a39d98', '#7d7672']));
+  for (let r = 0; r < 3; r++) {
+    for (let i = -3; i < 4; i++) {
+      const x = i * 30 + (r % 2) * 15;
+      if (Math.abs(x) > 84) continue;
+      const y = -58 + r * 23 + (1 - x * x / 8800) * 12;
+      draw(c, `M${x - 13} ${y - 8}Q${x} ${y - 13} ${x + 13} ${y - 8}V${y + 7}Q${x} ${y + 11} ${x - 13} ${y + 7}Z`, ['#ddd8d2', '#b9b2ab', '#c9bfb2'][(i + r + 9) % 3], 'rgba(80,70,66,.45)', 2);
+    }
+  }
+  c.fillStyle = '#e4dfd8';
+  c.beginPath();
+  c.ellipse(0, -78, 98, 22, 0, 0, TAU);
+  c.fill();
+  c.fillStyle = vertical(c, -92, -62, ['#28506a', '#4f9ac0']);
+  c.beginPath();
+  c.ellipse(0, -77, 80, 15, 0, 0, TAU);
+  c.fill();
+  draw(c, 'M-122 -184L0 -262L122 -184Z', vertical(c, -262, -184, ['#b8603e', '#8a3f2a']), '#6e2f20', 3);
+  for (let r = 0; r < 3; r++) draw(c, `M${-100 + r * 34} ${-190 - r * 22}H${100 - r * 34}`, null, 'rgba(60,20,14,.35)', 4);
+}
