@@ -79,7 +79,10 @@ export class Basin extends Mission {
       return { name, x: x + Math.cos(a) * rx * r, y: y + Math.sin(a) * ry * r, turn: Math.random() * 1.2 - 0.6, found: false, fly: 0 };
     });
     this.petals = [];
-    const n = this.game.stage.light ? 90 : 120;
+    // on a slow device fewer petals, but bigger
+    const { light } = this.game.stage;
+    const n = light ? 62 : 110;
+    this.petal = light ? 1.34 : 1.02;
     for (let i = 0; i < n; i++) {
       // evenly over the whole water
       const a = i * 2.39996;
@@ -89,6 +92,7 @@ export class Basin extends Mission {
       p.hy = p.y;
       this.petals.push(p);
     }
+    this.stale = true;
   }
 
   scenery(c, e) {
@@ -168,6 +172,11 @@ export class Basin extends Mission {
       c.arc(4, 7, 40, 0, TAU);
       c.fill();
       paintBlossom(c, 0, 0, 44, '#ffe3ec', '#f6b51e');
+    }));
+    // on a slow device the petals at rest are one picture
+    const { rx, ry } = this.tub;
+    jobs.push(this.picture('petals', [-rx - 50, -ry - 50, 2 * rx + 100, 2 * ry + 100], 1, () => {
+      this.stale = true;
     }));
     return jobs;
   }
@@ -262,6 +271,7 @@ export class Basin extends Mission {
   step(dt) {
     const { x, y, rx, ry } = this.tub;
     const f = this.finger;
+    let moving = false;
     for (const p of this.petals) {
       if (f) {
         const dx = p.x - f.x;
@@ -282,6 +292,7 @@ export class Basin extends Mission {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.turn += (p.vx - p.vy) * dt * 0.004;
+      if (Math.abs(p.vx) + Math.abs(p.vy) > 2) moving = true;
       // the edge of the tub
       const u = Math.hypot((p.x - x) / rx, (p.y - y) / ry);
       if (u > 0.95) {
@@ -289,9 +300,34 @@ export class Basin extends Mission {
         p.y = y + (p.y - y) / u * 0.95;
       }
     }
+    if (moving) this.stale = true;
     for (const t of this.things) if (t.found) t.fly = Math.min(1, t.fly + dt * 1.6);
     for (const r of this.ripples) r.t += dt;
     if (this.ripples.length && this.ripples[0].t > 0.9) this.ripples.shift();
+  }
+
+  /** @private @param {number} swing  how much the water rocks them */
+  paintPetals(c, swing) {
+    for (const p of this.petals) {
+      this.stamp(c, 'petal' + p.kind, p.x, p.y + Math.sin(this.time * 1.6 + p.hx) * swing, this.petal * (p.kind === 5 ? 0.84 : 1), p.turn);
+    }
+  }
+
+  /** @private The petals as one picture, painted again, every other frame, only while they move. */
+  paintResting(c) {
+    const { x, y } = this.tub;
+    const layer = this.pictures.petals;
+    this.odd = !this.odd;
+    if (this.stale && this.odd) {
+      this.stale = false;
+      const q = layer.canvas.getContext('2d');
+      q.clearRect(layer.x, layer.y, layer.w, layer.h);
+      q.save();
+      q.translate(-x, -y);
+      this.paintPetals(q, 0);
+      q.restore();
+    }
+    this.stamp(c, 'petals', x, y);
   }
 
   paint(c) {
@@ -311,7 +347,8 @@ export class Basin extends Mission {
       c.ellipse(r.x, r.y, 30 + r.t * 110, 24 + r.t * 90, 0, 0, TAU);
       c.stroke();
     }
-    for (const p of this.petals) this.stamp(c, 'petal' + p.kind, p.x, p.y + Math.sin(this.time * 1.6 + p.hx) * 3, p.kind === 5 ? 0.82 : 0.98, p.turn);
+    if (this.game.stage.light) this.paintResting(c);
+    else this.paintPetals(c, 3);
     things.forEach((t, i) => {
       const q = place(i);
       if (t.fly < 1) {
