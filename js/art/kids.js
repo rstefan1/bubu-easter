@@ -22,7 +22,7 @@ import { ball, fade, mix, vertical } from './colour.js';
  * @property {string} [trousers]
  * @property {string} [belt]
  * @property {string} [scarf]    a headscarf
- * @property {'straw' | 'cap'} [hat]
+ * @property {'straw' | 'cap' | 'felt' | 'clop'} [hat]   clop: the small straw hat of Maramureș
  * @property {string} [flower]   a flower in the hair
  */
 
@@ -39,6 +39,38 @@ export const LOOKS = {
   ilie: { skin: '#e9b48a', hair: '#4a2f22', style: 'short', trim: '#9b3a3a', vest: '#5b4636', trousers: '#4b5a78', belt: '#9b3a3a', hat: 'cap' },
   nina: { girl: true, skin: '#f7c9a6', hair: '#a8562c', style: 'curls', trim: '#3f8f4a', skirt: '#2f6b3b', stripes: '#ff9d8a', scarf: '#e4607a' },
   mitrut: { skin: '#fbd2b0', hair: '#e0a040', style: 'curls', trim: '#2f6db3', vest: '#b8443c', trousers: '#efe6d6', belt: '#2f6db3' },
+  // Muntenia
+  ilinca: { girl: true, skin: '#f8cba8', hair: '#5a3422', style: 'braids', trim: '#c9303c', skirt: '#2a2536', stripes: '#c9303c', scarf: '#fff3e0' },
+  radu: { skin: '#f0bd94', hair: '#3a2620', style: 'short', trim: '#c9303c', vest: '#f0e4d0', trousers: '#f3ece0', belt: '#c9303c', hat: 'cap' },
+  stanca: { girl: true, skin: '#fbd5b8', hair: '#c98a3e', style: 'bob', trim: '#a8323c', skirt: '#8a2a3a', stripes: '#f0c04a', flower: '#ef5a4e' },
+  // Oltenia
+  ghita: { skin: '#e9b48c', hair: '#5a3018', style: 'curls', trim: '#23355c', vest: '#23355c', trousers: '#f3ece0', belt: '#c9303c', hat: 'straw' },
+  lenuta: { girl: true, skin: '#f8cfae', hair: '#3a2430', style: 'braids', trim: '#c9303c', skirt: '#a02430', stripes: '#23355c', flower: '#ffd23f' },
+  dinu: { skin: '#f6c7a2', hair: '#8a4a24', style: 'short', trim: '#2f6db3', vest: '#6a3a2a', trousers: '#efe6d6', belt: '#23355c' },
+  // Banat
+  sava: { skin: '#eab88e', hair: '#2a1c20', style: 'short', trim: '#d99a1e', vest: '#2a2536', trousers: '#f3ece0', belt: '#d99a1e', hat: 'felt' },
+  iva: { girl: true, skin: '#fbd3b4', hair: '#a8562c', style: 'braids', trim: '#d99a1e', skirt: '#7a1f38', stripes: '#f0c04a', flower: '#ffffff' },
+  petru: { skin: '#f4c39d', hair: '#c9803a', style: 'curls', trim: '#9b3a3a', vest: '#4f5f3a', trousers: '#6a5443', belt: '#9b3a3a' },
+  // Crișana
+  florica: { girl: true, skin: '#fcd8bc', hair: '#d99a4a', style: 'long', trim: '#2f86a8', skirt: '#1f4f6b', stripes: '#ffffff', flower: '#e4607a' },
+  traian: { skin: '#f0bd94', hair: '#4a2a20', style: 'short', trim: '#2c6a52', vest: '#2c6a52', trousers: '#f3ece0', belt: '#8a3b2a', hat: 'cap' },
+  lia: { girl: true, skin: '#f9ccab', hair: '#2e2029', style: 'bob', trim: '#c9303c', skirt: '#3f6f3a', stripes: '#ffd66b', scarf: '#4a93cf' },
+  // Maramureș
+  ionut: { skin: '#f8cda9', hair: '#c98a3e', style: 'short', trim: '#23355c', vest: '#efe2cc', trousers: '#fbf6ea', belt: '#6a3a24', hat: 'clop' },
+  ileana: { girl: true, skin: '#fbd3b4', hair: '#6b3f24', style: 'braids', trim: '#c9303c', skirt: '#c42b3a', stripes: '#1c1a24', scarf: '#c42b3a' },
+  vasile: { skin: '#eab58c', hair: '#3a2620', style: 'curls', trim: '#c9303c', vest: '#8a3b2a', trousers: '#fbf6ea', belt: '#6a3a24', hat: 'clop' },
+  // Bucovina
+  ana: { girl: true, skin: '#fcd8bc', hair: '#7b3f22', style: 'braids', trim: '#2c6a52', skirt: '#2a2536', stripes: '#c9303c', vest: '#efe2cc' },
+  casian: { skin: '#f6c7a2', hair: '#4a2f22', style: 'short', trim: '#2c6a52', vest: '#f0e4d0', trousers: '#f3ece0', belt: '#2c6a52', hat: 'cap' },
+  domnica: { girl: true, skin: '#f4c39d', hair: '#3a2430', style: 'long', trim: '#7a4bb0', skirt: '#3a2a4a', stripes: '#e9b93c', vest: '#d9c4a4', flower: '#a98be0' },
+  // Moldova
+  mariuca: { girl: true, skin: '#fbd5b8', hair: '#e0a040', style: 'braids', trim: '#c9303c', skirt: '#23355c', stripes: '#ef5a4e', scarf: '#ffd66b' },
+  costache: { skin: '#e9b48a', hair: '#2e2029', style: 'curls', trim: '#c9303c', vest: '#5b4636', trousers: '#efe6d6', belt: '#c9303c' },
+  catinca: { girl: true, skin: '#f7c9a6', hair: '#5a3422', style: 'bob', trim: '#2f6db3', skirt: '#a8323c', stripes: '#ffffff', flower: '#ffd23f' },
+  // Transilvania
+  matei: { skin: '#f8cda9', hair: '#8a5a30', style: 'short', trim: '#1c1a24', vest: '#1c2438', trousers: '#fbf6ea', belt: '#7a3a24', hat: 'felt' },
+  crina: { girl: true, skin: '#fcd8bc', hair: '#c9803a', style: 'long', trim: '#1c1a24', skirt: '#1c1a24', stripes: '#c42b3a', vest: '#1c2438', flower: '#ffffff' },
+  horia: { skin: '#f0bd94', hair: '#6b3f24', style: 'curls', trim: '#2f6db3', vest: '#8a3a34', trousers: '#fbf6ea', belt: '#2f6db3' },
 };
 
 /**
@@ -120,6 +152,23 @@ function legs(c, look, pose) {
   }
 }
 
+/** The embroidered waistcoat, open in front. */
+function vest(c, look, bottom) {
+  const pale = look.vest[1] > 'c';
+  for (const s of [-1, 1]) {
+    c.fillStyle = vertical(c, -170, bottom, [mix(look.vest, '#ffffff', 0.2), look.vest, mix(look.vest, '#170c16', pale ? 0.12 : 0.3)]);
+    c.beginPath();
+    c.moveTo(s * 13, -172);
+    c.lineTo(s * 36, -167);
+    c.quadraticCurveTo(s * 41, -136, s * (look.girl ? 34 : 39), bottom - 2);
+    c.lineTo(s * 15, bottom + 1);
+    c.quadraticCurveTo(s * 22, (bottom - 176) / 2, s * 13, -172);
+    c.fill();
+    limb(c, [s * 15, -168, s * 23, (bottom - 172) / 2, s * 17, bottom - 2], 3.4, pale ? look.trim : '#f2c35a');
+    embroidery(c, s * 31, -156, s * 30, bottom - 12, 3, 4, pale ? look.trim : '#f2c35a');
+  }
+}
+
 /** @param {CanvasRenderingContext2D} c @param {Look} look */
 function body(c, look) {
   const white = ['#ffffff', '#fbf3ea', '#e6d6d0'];
@@ -157,6 +206,7 @@ function body(c, look) {
     }
     c.restore();
     limb(c, [-29, -130, 0, -126, 29, -130], 9, look.trim);
+    if (look.vest) vest(c, look, -128);
   } else {
     // the shirt hangs over the trousers and is tied with a wide belt
     c.fillStyle = vertical(c, -172, -76, white);
@@ -170,19 +220,7 @@ function body(c, look) {
     c.quadraticCurveTo(-37, -140, -34, -168);
     c.fill();
     embroidery(c, -39, -81, 39, -81, 11, 3.6, look.trim);
-    if (look.vest) {
-      for (const s of [-1, 1]) {
-        c.fillStyle = vertical(c, -170, -104, [mix(look.vest, '#ffffff', 0.2), look.vest, mix(look.vest, '#170c16', 0.3)]);
-        c.beginPath();
-        c.moveTo(s * 13, -172);
-        c.lineTo(s * 36, -167);
-        c.quadraticCurveTo(s * 41, -136, s * 39, -106);
-        c.lineTo(s * 15, -103);
-        c.quadraticCurveTo(s * 22, -140, s * 13, -172);
-        c.fill();
-        limb(c, [s * 15, -168, s * 23, -138, s * 17, -106], 3.4, '#f2c35a');
-      }
-    }
+    if (look.vest) vest(c, look, -104);
     limb(c, [-33, -112, 0, -106, 33, -112], 13, look.belt);
     embroidery(c, -28, -110, 28, -110, 9, 3, '#fff3d6');
   }
@@ -473,6 +511,24 @@ function headwear(c, look) {
       c.arc(x, y, 5, 0.4, 3.4);
       c.stroke();
     }
+  }
+  if (look.hat === 'felt' || look.hat === 'clop') {
+    const small = look.hat === 'clop';
+    const [light, dark] = small ? ['#fbe3a0', '#c8923f'] : ['#5a5564', '#201c28'];
+    const w = small ? 62 : 80;
+    c.fillStyle = ball(c, 0, -268, 90, light, dark);
+    c.beginPath();
+    c.ellipse(0, -266, w, small ? 12 : 16, 0, 0, TAU);
+    c.fill();
+    c.fillStyle = vertical(c, -322, -262, [light, dark]);
+    c.beginPath();
+    c.moveTo(-w * 0.62, -268);
+    c.bezierCurveTo(-w * 0.62, -326, w * 0.62, -326, w * 0.62, -268);
+    c.quadraticCurveTo(0, -258, -w * 0.62, -268);
+    c.fill();
+    limb(c, [-w * 0.6, -274, 0, -264, w * 0.6, -274], small ? 13 : 8, look.trim);
+    if (small) embroidery(c, -30, -271, 30, -271, 6, 4, '#fff3d6');
+    else limb(c, [w * 0.5, -276, w * 0.62, -304, w * 0.56, -320], 6, '#4f8a5a');
   }
   if (look.flower) paintBlossom(c, -44, -262, 19, look.flower);
 }
