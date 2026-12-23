@@ -246,6 +246,44 @@ const EFFECTS = {
   clatter: (ctx, out, t) => {
     for (let i = 0; i < 14; i++) glide(ctx, out, t + i * (0.075 - i * 0.0016), [[0, 1500], [0.02, 900]], 0.16, 'triangle');
   },
+  baa: (ctx, out, t) => {
+    for (let i = 0; i < 6; i++) glide(ctx, out, t + i * 0.07, [[0, 560 - i * 12], [0.035, 640 - i * 14], [0.07, 550 - i * 12]], 0.1, 'sawtooth');
+  },
+  hen: (ctx, out, t) => {
+    for (const d of [0, 0.16, 0.3]) glide(ctx, out, t + d, [[0, 620], [0.05, 820], [0.1, 560]], 0.08, 'square');
+  },
+  rooster: (ctx, out, t) => {
+    for (const [d, a, b, l] of [[0, 520, 760, 0.14], [0.18, 760, 900, 0.16], [0.38, 900, 1020, 0.3], [0.72, 960, 520, 0.42]]) glide(ctx, out, t + d, [[0, a], [l * 0.4, b], [l, b * 0.86]], 0.09, 'sawtooth');
+  },
+  bray: (ctx, out, t) => {
+    for (const d of [0, 0.42]) {
+      glide(ctx, out, t + d, [[0, 700], [0.16, 900]], 0.08, 'sawtooth');
+      glide(ctx, out, t + d + 0.18, [[0, 420], [0.2, 330]], 0.12, 'sawtooth');
+    }
+  },
+  // the wooden board struck before the service: 0 low, 1 middle, 2 high
+  toaca: (ctx, out, t, step) => {
+    const f = [430, 590, 820][step % 3];
+    glide(ctx, out, t, [[0, f * 1.35], [0.012, f], [0.12, f * 0.96]], 0.5, 'triangle');
+    breath(ctx, out, t, 0.03, 2600, 1500, 0.3, 1.2);
+  },
+  pour: (ctx, out, t, step) => {
+    for (let i = 0; i < 3; i++) glide(ctx, out, t + i * 0.06, [[0, 380 + step * 60 + i * 50], [0.05, 520 + step * 70 + i * 60]], 0.06);
+  },
+  brush: (ctx, out, t) => breath(ctx, out, t, 0.2, 2400, 3400, 0.13, 0.8),
+  crack: (ctx, out, t) => {
+    for (const d of [0, 0.04, 0.09]) {
+      glide(ctx, out, t + d, [[0, 2300 - d * 6000], [0.02, 1300]], 0.24, 'triangle');
+      breath(ctx, out, t + d, 0.03, 4200, 2600, 0.2, 1.4);
+    }
+  },
+  bubble: (ctx, out, t) => {
+    for (const d of [0, 0.11, 0.2]) glide(ctx, out, t + d, [[0, 300 + d * 900], [0.07, 620 + d * 900]], 0.13);
+  },
+  flame: (ctx, out, t, step, chord) => {
+    breath(ctx, out, t, 0.24, 900, 2600, 0.12, 1);
+    musicBox(ctx, out, chord(CLIMB[step % CLIMB.length] + 1), t + 0.04, 0.8, 0.16);
+  },
   // the church bell from afar: partials of bronze
   bell: (ctx, out, t) => {
     for (const [ratio, level, ring] of [[0.5, 0.12, 3.4], [1, 0.2, 2.6], [1.19, 0.12, 2], [1.5, 0.07, 1.4], [2, 0.1, 1.1], [2.74, 0.05, 0.6]]) {
