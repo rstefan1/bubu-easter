@@ -47,7 +47,7 @@ export class Hora extends Mission {
   }
 
   get room() {
-    return { wide: [1300, 720], tall: [880, 1260] };
+    return { wide: [1300, 720], tall: [880, 1310] };
   }
 
   /** @private */
@@ -80,8 +80,8 @@ export class Hora extends Mission {
   places() {
     const { tall } = this;
     this.cw = tall ? 168 : 146;
-    this.ch = tall ? 158 : 150;
-    this.grid = tall ? { x: -this.cw * COLS / 2, y: -470 } : { x: -640, y: -270 };
+    this.ch = tall ? 152 : 150;
+    this.grid = tall ? { x: -this.cw * COLS / 2, y: -500 } : { x: -640, y: -270 };
     this.size = tall ? 0.48 : 0.46;
     this.kids.forEach(kid => { kid.size = this.size; });
     this.bubu.size = tall ? 130 : 122;
@@ -92,14 +92,14 @@ export class Hora extends Mission {
     });
     // the arrows to choose from, the row of the chosen ones, the start
     this.per = tall ? 7 : 5;
-    this.slot = tall ? { x: -354, y: 252, step: 118 } : { x: 190, y: -222, step: 96 };
+    this.slot = tall ? { x: -354, y: 198, step: 118 } : { x: 190, y: -222, step: 96 };
     const r = tall ? 60 : 54;
     const cx = tall ? -210 : 255;
-    const cy = tall ? 555 : 240;
+    const cy = tall ? 548 : 240;
     const d = tall ? 128 : 116;
     this.pads = [{ x: cx + d, y: cy + d * 0.28, dir: 0, r }, { x: cx, y: cy + d * 0.28, dir: 1, r }, { x: cx - d, y: cy + d * 0.28, dir: 2, r }, { x: cx, y: cy - d * 0.72, dir: 3, r }];
-    this.go = tall ? { x: 290, y: 535, r: 82 } : { x: 545, y: 190, r: 70 };
-    this.wipe = tall ? { x: 110, y: 578, r: 46 } : { x: 545, y: 318, r: 40 };
+    this.go = tall ? { x: 290, y: 530, r: 82 } : { x: 545, y: 190, r: 70 };
+    this.wipe = tall ? { x: 110, y: 582, r: 46 } : { x: 545, y: 318, r: 40 };
   }
 
   /** @private The middle of a square, where the feet are. */
