@@ -2,6 +2,7 @@
 
 import { TAU } from '../core/math.js';
 import { paintBlossom } from './kids.js';
+import { THINGS } from './things.js';
 import { paintBoat } from './village.js';
 
 const PICTURES = {
@@ -43,11 +44,18 @@ const PICTURES = {
   },
 };
 
+/** The missions shown by a thing of theirs. */
+const SHOWS = {
+  whitewash: 'brush', lambs: 'lamb', tidy: 'broom', pottery: 'clay', pour: 'lamp', orders: 'jug', chain: 'chain', logs: 'log', shadows: 'shadow',
+  toaca: 'toaca', dye: 'beet', table: 'bowl', wax: 'egg', trail: 'fir', gate: 'gate', braid: 'braid', basket: 'pasca', light: 'candle',
+  basin: 'coin', knock: 'egg', hora: 'arrow', rhymes: 'scroll', sprinkle: 'flask', seats: 'chair',
+};
+
 /**
  * A round sign with a little tail at the bottom; its tip is (0, 0) and it is
  * about 130 tall.
  * @param {CanvasRenderingContext2D} c
- * @param {keyof typeof PICTURES} what
+ * @param {string} what  the id of the mission
  * @param {boolean} done
  */
 export function paintSign(c, what, done) {
@@ -64,7 +72,7 @@ export function paintSign(c, what, done) {
   c.lineTo(0, 0);
   c.lineTo(19, -28);
   c.fill();
-  c.fillStyle = '#fffaf0';
+  c.fillStyle = what === 'lambs' ? '#cfe6b4' : '#fffaf0';
   c.beginPath();
   c.arc(0, -72, 45, 0, TAU);
   c.fill();
@@ -73,7 +81,11 @@ export function paintSign(c, what, done) {
   c.arc(0, -72, 45, 0, TAU);
   c.clip();
   c.translate(0, -72);
-  PICTURES[what](c);
+  if (PICTURES[what]) PICTURES[what](c);
+  else {
+    c.scale(0.74, 0.74);
+    THINGS[SHOWS[what]](c);
+  }
   c.restore();
   if (done) {
     c.fillStyle = '#7fb24a';
