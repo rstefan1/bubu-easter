@@ -62,6 +62,7 @@ export const POSES = {
   stepB: { left: 0.05, right: 0.6, step: -1, mood: 'calm' },
   count: { covers: true, mood: 'glad' },
   row: { left: 1.1, right: 1.1, mood: 'calm' },
+  wow: { left: 0.5, right: 0.5, mood: 'wow' },
 };
 
 /** A thick line with round ends. */
@@ -296,7 +297,9 @@ function face(c, look, mood) {
     c.fill();
     const ex = s * 23;
     const brow = mood === 'wow' ? -246 : mood === 'shy' ? -238 : -241;
-    limb(c, [ex - 9, brow + (mood === 'shy' && s < 0 ? -3 : 2) , ex, brow - 4, ex + 9, brow + (mood === 'shy' && s > 0 ? -3 : 2)], 3.6, mix(look.hair, '#2a1518', 0.3));
+    // worried: the ends by the nose rise
+    const [outer, inner] = mood === 'shy' ? [4, -4] : [2, 2];
+    limb(c, [ex - 9, brow + (s < 0 ? outer : inner), ex, brow - 4, ex + 9, brow + (s < 0 ? inner : outer)], 3.6, mix(look.hair, '#2a1518', 0.3));
     if (mood === 'glad' || mood === 'blink') {
       const up = mood === 'glad' ? -9 : 5;
       limb(c, [ex - 9, -217, ex, -217 + up * 1.5, ex + 9, -217], 4.6, '#38202b');
