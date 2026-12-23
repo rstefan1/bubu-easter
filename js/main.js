@@ -357,7 +357,13 @@ const loop = new GameLoop(dt => {
   scene.draw(stage.ctx);
 }, (ms, interval) => {
   if (loading) return;
+  const before = stage.dpr;
   stage.reportWork(ms, interval);
+  if (stage.dpr !== before) {
+    // changing the canvas has emptied it
+    stage.clear();
+    scene.draw(stage.ctx);
+  }
   // on a slow device there are fewer particles too
   particles.share = stage.light ? 0.5 : 1;
   if (!perf) return;

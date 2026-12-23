@@ -489,18 +489,20 @@ export class WillowBoat extends Scene {
   /** @private */
   plants(c, where) {
     const { boat, k } = this;
+    // turned pictures cost more: on a slow device the wind is still
+    const calm = this.game.stage.light;
     // whatever would hide the boat becomes see-through
     const hides = (o, w, h) => o.y > boat.y && o.y - boat.y < h * k && Math.abs(o.x - boat.x) < w * k;
     this.willows.forEach((w, i) => {
       if (!where(w.y)) return;
       if (hides(w, 170, 260)) c.globalAlpha = 0.5;
-      this.stamp(c, 'willow' + i % 2, w.x, w.y, i % 3 === 1 ? -1 : 1, Math.sin(this.time * 0.9 + i) * 0.008);
+      this.stamp(c, 'willow' + i % 2, w.x, w.y, i % 3 === 1 ? -1 : 1, calm ? 0 : Math.sin(this.time * 0.9 + i) * 0.008);
       c.globalAlpha = 1;
     });
     this.reeds.forEach((r, i) => {
       if (!where(r.y)) return;
       if (hides(r, 150, 150)) c.globalAlpha = 0.6;
-      this.stamp(c, 'reeds' + r.kind, r.x, r.y, 1, Math.sin(this.time * 1.1 + i) * 0.012 + Math.sin(this.time * 22) * 0.04 * r.sway);
+      this.stamp(c, 'reeds' + r.kind, r.x, r.y, 1, (calm ? 0 : Math.sin(this.time * 1.1 + i) * 0.012) + (r.sway > 0.02 ? Math.sin(this.time * 22) * 0.04 * r.sway : 0));
       c.globalAlpha = 1;
     });
   }

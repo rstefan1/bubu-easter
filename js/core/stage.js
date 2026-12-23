@@ -171,7 +171,9 @@ export class Stage extends Emitter {
       this.light = true;
       this.settle = SETTLE_FRAMES;
     } else {
+      // the scenery keeps its density, only the figures get fewer pixels
       this.wanted = Math.max(MIN_DPR, Math.floor(this.dpr * 0.75 * 8) / 8);
+      this.settleDensity();
     }
   }
 

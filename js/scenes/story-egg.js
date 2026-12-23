@@ -10,7 +10,7 @@ import { ball, vertical } from '../art/colour.js';
 import { eggPath, shade } from '../art/egg.js';
 import { PAGES, PAGE_H, PAGE_W, paintPage } from '../art/gospel.js';
 import { paintGlow } from '../art/signs.js';
-import { makeSprite, releaseSprite } from '../core/offscreen.js';
+import { drawSprite, makeSprite, releaseSprite } from '../core/offscreen.js';
 import { Scene } from './scene.js';
 
 /** One page is this much of a turn. */
@@ -31,6 +31,9 @@ export class StoryEgg extends Scene {
     this.seen = this.pages.map((_, i) => i === 0);
     this.held = null;
     this.ribbon = null;
+    /** The egg as it was last turned, kept so a still egg is only copied. */
+    this.face = null;
+    this.faceAngle = NaN;
     game.ui.showPager({ onTurn: by => this.turn(by), onDone: () => this.started && this.finish() });
     game.ui.setPage(this.pages[0].title, this.pages[0].text, false);
     this.layout();
@@ -57,6 +60,11 @@ export class StoryEgg extends Scene {
     const k = this.size / PAGE_H;
     const pixels = Math.min(1.4, stage.pixelRatio * k);
     const jobs = this.kid.jobs(stage.pixelRatio);
+    jobs.push(() => {
+      releaseSprite(this.face);
+      this.face = makeSprite(-0.42, -0.52, 0.84, 1.04, stage.pixelRatio * this.size, () => undefined);
+      this.faceAngle = NaN;
+    });
     jobs.push(() => {
       releaseSprite(this.ribbon);
       this.ribbon = makeSprite(0, 0, PAGE_W * PAGES, PAGE_H, pixels, () => undefined);
@@ -211,15 +219,20 @@ export class StoryEgg extends Scene {
     if (!first) this.game.ui.setPage(page.title, page.text, this.seen.every(Boolean));
   }
 
-  draw(c) {
-    const { x, y } = this.at;
+  /** @private Draws the egg as it is turned now. */
+  paintFace() {
+    const { canvas } = this.face;
+    const c = canvas.getContext('2d');
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, canvas.width, canvas.height);
+    const k = canvas.width / (0.84 * this.size);
+    c.setTransform(k, 0, 0, k, canvas.width / 2, canvas.height / 2);
     const h = this.size;
     const r = h * 0.385;
     if (this.ribbon) {
-      const { canvas } = this.ribbon;
-      const all = canvas.width;
+      const strip = this.ribbon.canvas;
+      const all = strip.width;
       c.save();
-      c.translate(x, y);
       eggPath(c, h);
       c.clip();
       for (let i = 0; i < STRIPS; i++) {
@@ -230,11 +243,22 @@ export class StoryEgg extends Scene {
         let sx = (a0 / TAU % 1 + 1) % 1 * all;
         const sw = Math.max(1, (a1 - a0) / TAU * all);
         if (sx + sw > all) sx = all - sw;
-        c.drawImage(canvas, sx, 0, sw, canvas.height, u0 * r, -h / 2, (u1 - u0) * r + 0.8, h);
+        c.drawImage(strip, sx, 0, sw, strip.height, u0 * r, -h / 2, (u1 - u0) * r + 0.8, h);
       }
       c.restore();
     }
-    this.stamp(c, 'shade', x, y);
+    this.stamp(c, 'shade', 0, 0);
+  }
+
+  draw(c) {
+    if (this.face) {
+      if (Math.abs(this.angle - this.faceAngle) > 0.0004 || Number.isNaN(this.faceAngle)) {
+        this.paintFace();
+        this.faceAngle = this.angle;
+      }
+      const s = this.size;
+      drawSprite(c, this.face, this.at.x, this.at.y, s);
+    }
     this.kid.draw(c);
     this.bubu.draw(c);
     this.game.particles.draw(c);
@@ -244,5 +268,6 @@ export class StoryEgg extends Scene {
     super.dispose();
     this.kid.dispose();
     releaseSprite(this.ribbon);
+    releaseSprite(this.face);
   }
 }
