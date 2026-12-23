@@ -251,6 +251,8 @@ export class Pour extends Mission {
         if (l.level > l.mark + NEAR * 1.4) {
           l.down = 1;
           l.flow = 0;
+          // the finger has to press again, already while the oil goes down
+          this.at = -1;
           this.sound('oops');
           this.bubu.wonder();
           this.chat('lenuta', 'Prea mult! Luăm puțin înapoi.');
@@ -264,7 +266,6 @@ export class Pour extends Mission {
       if (o.level < o.mark - 0.34) {
         o.level = Math.max(0, o.mark - 0.34);
         o.down = 0;
-        this.at = -1;
       }
     }
   }
