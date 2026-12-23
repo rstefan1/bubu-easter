@@ -41,8 +41,9 @@ const line = curtain.querySelector('i');
 
 const stage = new Stage(/** @type {HTMLCanvasElement} */ (document.getElementById('stage')), /** @type {HTMLCanvasElement} */ (document.getElementById('back')));
 // a device found slow stays so for a month, then it gets another chance
-const device = read('device', null);
-if (device && Date.now() - device.day < 30 * 864e5) {
+let device = read('speed', null);
+if (device && Date.now() - device.day >= 30 * 864e5) device = null;
+if (device) {
   stage.light = device.light;
   stage.wanted = device.density;
   stage.settleDensity();
@@ -117,7 +118,11 @@ async function change(build) {
   particles.clear();
   ui.clear();
   stage.settleDensity();
-  write('device', { light: stage.light, density: stage.maxDpr, day: Date.now() });
+  // the month counts from the day the device was found slow, not from the last game
+  if (stage.light && !(device && device.light && device.density === stage.maxDpr)) {
+    device = { light: stage.light, density: stage.maxDpr, day: Date.now() };
+    write('speed', device);
+  }
   scene = build();
   await paint();
   loading = still = false;
